@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#FA500F" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Fasting" />
+<title>Fasting Tracker (16:8)</title>
+<!-- refreshed -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23FA500F'/%3E%3Ccircle cx='90' cy='90' r='46' fill='none' stroke='white' stroke-width='12' stroke-dasharray='213 289' stroke-linecap='round' transform='rotate(-90 90 90)'/%3E%3Ctext x='90' y='99' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E16h%3C/text%3E%3C/svg%3E" />
+<link rel="manifest" href='data:application/manifest+json,{"name":"Fasting Tracker (16:8)","short_name":"Fasting","display":"standalone","background_color":"%23f9fafb","theme_color":"%23FA500F","start_url":".","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 180 180%27%3E%3Crect width=%27180%27 height=%27180%27 rx=%2740%27 fill=%27%23FA500F%27/%3E%3Ccircle cx=%2790%27 cy=%2790%27 r=%2746%27 fill=%27none%27 stroke=%27white%27 stroke-width=%2712%27 stroke-dasharray=%27213 289%27 stroke-linecap=%27round%27 transform=%27rotate(-90 90 90)%27/%3E%3Ctext x=%2790%27 y=%2799%27 font-family=%27Arial%27 font-size=%2734%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3E16h%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml","purpose":"any"}]}' />
+<style>
+  :root { font-family: Arial, Helvetica, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: #f9fafb; color: #1f2937; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px calc(32px + env(safe-area-inset-bottom)); }
+  header { padding: 20px 0 14px; border-bottom: 3px solid #FA500F; }
+  header h1 { font-size: 22px; color: #303030; }
+  header p { font-size: 13px; color: #6b7280; margin-top: 4px; }
+  .tabs { display: flex; gap: 8px; margin-top: 16px; }
+  .tab { flex: 0 0 auto; padding: 9px 16px; border-radius: 999px; border: 1px solid #e5e7eb; background: #fff; color: #6b7280; font-size: 14px; font-weight: 600; }
+  .tab.on { background: #303030; color: #fff; border-color: #303030; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .today-date { font-size: 14px; color: #6b7280; margin: 24px 0 2px; }
+  .today-time { font-size: 12px; color: #9ca3af; margin-bottom: 16px; }
+  .ring-card { padding: 20px; text-align: center; }
+  .ring-card .status { font-size: 14px; color: #6b7280; margin-top: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .stat { padding: 14px; }
+  .stat .lbl { font-size: 12.5px; color: #6b7280; font-weight: 600; }
+  .stat .val { font-size: 22px; font-weight: 700; color: #303030; margin-top: 3px; }
+  .btn { display: block; width: 100%; margin-top: 14px; padding: 14px; border: none; border-radius: 16px; background: #FA500F; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn:active { transform: scale(.99); }
+  .logged-line { display: flex; align-items: center; justify-content: space-between; background: #f3f4f6; border-radius: 12px; padding: 9px 12px; margin-top: 10px; }
+  .logged-line p { font-size: 12px; color: #6b7280; }
+  .linkbtn { border: none; background: none; color: #FA500F; font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 8px; }
+  .hint { font-size: 12px; color: #9ca3af; margin: 24px 0 10px; }
+  .rows { overflow: hidden; }
+  .row { padding: 12px 16px; border-top: 1px solid #f3f4f6; }
+  .row:first-child { border-top: none; }
+  .rowbtn { width: 100%; display: flex; align-items: center; justify-content: space-between; background: none; border: none; text-align: left; cursor: pointer; padding: 0; }
+  .rowbtn .name { font-size: 14px; font-weight: 600; color: #303030; }
+  .rowbtn .sub { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .rowbtn .right { display: flex; align-items: center; gap: 8px; }
+  .hours { font-size: 14px; font-weight: 700; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .pill.met { background: #dcfce7; color: #15803d; }
+  .pill.short { background: #ffedd5; color: #c2410c; }
+  .pill.none { background: #f3f4f6; color: #9ca3af; }
+  .edit-head { display: flex; align-items: center; justify-content: space-between; }
+  .edit-head .name { font-size: 14px; font-weight: 600; }
+  .edit-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; flex-wrap: wrap; }
+  .edit-row input { border: 1px solid #e5e7eb; border-radius: 10px; padding: 7px 10px; font-size: 14px; }
+  .bars { padding: 16px; margin-top: 14px; }
+  .bars h3 { font-size: 14px; margin-bottom: 12px; }
+  .bar-row { display: grid; grid-template-columns: 64px 1fr 48px; align-items: center; gap: 10px; margin-bottom: 9px; }
+  .bar-row .wk { font-size: 12px; color: #6b7280; }
+  .bar-track { background: #f3f4f6; border-radius: 999px; height: 14px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #FA500F; border-radius: 999px; transition: width .4s; }
+  .bar-row .hrs { font-size: 12px; font-weight: 700; text-align: right; }
+  .empty { padding: 28px; text-align: center; font-size: 13px; color: #9ca3af; }
+  .warn { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #fef3c7; border: 1px solid #fcd34d; font-size: 12.5px; color: #92400e; line-height: 1.5; }
+  .io-row { display: flex; gap: 8px; margin-top: 8px; }
+  .iobtn { flex: 1; padding: 10px; border-radius: 12px; border: 1px solid #e5e7eb; background: #fff; color: #6b7280; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .iobtn:active { background: #f9fafb; }
+  .weeklist { margin-top: 14px; }
+  .weeklist .row { display: flex; justify-content: space-between; align-items: center; }
+  .weeklist .l { font-size: 13.5px; font-weight: 600; }
+  .weeklist .s { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .weeklist .r { text-align: right; }
+  .weeklist .rt { font-size: 13.5px; font-weight: 700; }
+  .weeklist .rs { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Fasting Tracker</h1>
+    <p>16:8 plan &middot; fast 20:00 to 12:00 &middot; runs to 1 Apr 2027</p>
+  </header>
+  <div class="tabs" id="tabs"></div>
+  <div id="storageNote"></div>
+  <div id="view"></div>
+</div>
+<script>
+"use strict";
+var TARGET = 16, DEF_START = "20:00", DEF_END = "12:00";
+var LOG_START = new Date(2026, 11, 1);
+var KEY = "fasting-entries";
+
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function fromISO(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function fmtDay(d) { return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); }
+function fmtShort(d) { return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); }
+function hoursBetween(a, b) {
+  var p = a.split(":"), q = b.split(":");
+  var m = (+q[0]) * 60 + (+q[1]) - ((+p[0]) * 60 + (+p[1]));
+  if (m <= 0) m += 1440;
+  return m / 60;
+}
+function mondayOf(d) {
+  var x = new Date(d); x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+function save(e) { try { localStorage.setItem(KEY, JSON.stringify(e)); } catch (err) {} }
+function storageOK() {
+  try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); return true; }
+  catch (e) { return false; }
+}
+var canSave = storageOK();
+
+var entries = load();
+var tab = "today";
+var editing = null;
+var now = new Date();
+var todayKey = iso(now);
+
+function getEntry(k) {
+  return entries[k] || { start: DEF_START, end: DEF_END, target: TARGET };
+}
+function setEntry(k, patch) {
+  var base = entries[k] || { start: DEF_START, end: DEF_END, target: TARGET };
+  entries[k] = Object.assign({}, base, patch);
+  save(entries); render();
+}
+function resetDay(k) { delete entries[k]; editing = null; save(entries); render(); }
+function exportLog() {
+  var a = document.createElement("a");
+  a.href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(entries));
+  a.download = "fasting-log.json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+function logToday() {
+  entries[todayKey] = { start: DEF_START, end: DEF_END, target: TARGET };
+  save(entries); editing = todayKey; tab = "log"; render();
+}
+
+function liveHours() {
+  var h = now.getHours() + now.getMinutes() / 60;
+  if (h >= 20) return h - 20;
+  if (h < 12) return h + 4;
+  return 0;
+}
+
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function ringSVG(hours, target) {
+  var pct = Math.min(hours / target, 1), R = 86, C = 2 * Math.PI * R;
+  var col = pct >= 1 ? "#16A34A" : "#FA500F";
+  var t3 = pct >= 1 ? '<text x="110" y="158" text-anchor="middle" font-size="15" font-weight="600" fill="#16A34A">Target met!</text>' : "";
+  return '<svg width="220" height="220" viewBox="0 0 220 220" style="margin:0 auto;display:block">'
+    + '<circle cx="110" cy="110" r="' + R + '" fill="none" stroke="#E5E7EB" stroke-width="14"/>'
+    + '<circle cx="110" cy="110" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="14" stroke-linecap="round"'
+    + ' stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - pct)) + '" transform="rotate(-90 110 110)" style="transition:stroke-dashoffset .6s"/>'
+    + '<text x="110" y="104" text-anchor="middle" font-size="34" font-weight="700" fill="#303030">' + hours.toFixed(1) + '</text>'
+    + '<text x="110" y="132" text-anchor="middle" font-size="14" fill="#626262">of ' + target + 'h target</text>' + t3 + '</svg>';
+}
+
+function statCard(lbl, val) {
+  return '<div class="card stat"><div class="lbl">' + lbl + '</div><div class="val">' + val + '</div></div>';
+}
+
+function render() {
+  var lh = liveHours();
+  var t = entries[todayKey];
+  var tHours = t ? hoursBetween(t.start, t.end) : 0;
+
+  var tabs = [["today", "Today"], ["log", "Log"], ["weeks", "Weekly"]];
+  document.getElementById("tabs").innerHTML = tabs.map(function (x) {
+    return '<button type="button" class="tab' + (tab === x[0] ? " on" : "") + '" data-tab="' + x[0] + '">' + x[1] + "</button>";
+  }).join("");
+
+  var v = document.getElementById("view"), html = "";
+
+  var note = document.getElementById("storageNote");
+  if (!canSave) {
+    note.innerHTML = '<div class="warn"><strong>Heads-up:</strong> saving is blocked in this preview, so logs reset on reload. '
+      + 'Host or download this app and your fasts will save automatically. Until then, use the buttons below to carry your log across sessions.</div>'
+      + '<div class="io-row"><button type="button" class="iobtn" id="expBtn">Export log</button>'
+      + '<button type="button" class="iobtn" id="impBtn">Import log</button>'
+      + '<input type="file" id="impFile" accept="application/json,.json" style="display:none"></div>';
+    document.getElementById("expBtn").addEventListener("click", exportLog);
+    var imp = document.getElementById("impBtn"), impFile = document.getElementById("impFile");
+    imp.addEventListener("click", function () { impFile.click(); });
+    impFile.addEventListener("change", function () {
+      var f = impFile.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var data = JSON.parse(r.result);
+          if (data && typeof data === "object") {
+            entries = data; save(entries); render();
+            alert("Log imported.");
+          } else { alert("That file doesn't look like a fasting log."); }
+        } catch (e) { alert("That file doesn't look like a fasting log."); }
+      };
+      r.readAsText(f);
+    });
+  } else {
+    note.innerHTML = "";
+  }
+
+  if (tab === "today") {
+    var status;
+    if (lh >= TARGET) status = "Fast complete. Eating window open until 20:00.";
+    else if (lh > 0) status = "Fasting. " + (TARGET - lh).toFixed(1) + "h to go until midday.";
+    else status = "Eating window. Next fast starts at 20:00.";
+    html += '<p class="today-date">' + fmtDay(now) + '</p>'
+      + '<p class="today-time">' + now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + "</p>"
+      + '<div class="card ring-card">' + ringSVG(lh, TARGET) + '<p class="status">' + status + "</p></div>"
+      + '<div class="grid2">' + statCard("Today's fast", t ? tHours.toFixed(1) + "h" : "–") + statCard("Fasts logged", Object.keys(entries).length) + "</div>"
+      + '<button type="button" class="btn" id="logToday">Log standard 16:8 fast</button>';
+    if (t) {
+      html += '<div class="logged-line"><p>Logged: ' + esc(t.start) + " to " + esc(t.end) + " (" + tHours.toFixed(1) + 'h)</p>'
+        + '<button type="button" class="linkbtn" data-reset="' + todayKey + '">Reset</button></div>';
+    }
+  }
+
+  if (tab === "log") {
+    html += '<p class="hint">Tap a day to adjust its times. Defaults are 20:00 to 12:00 (16h).</p><div class="card rows">';
+    var d = new Date(now); d.setHours(0, 0, 0, 0);
+    for (var i = 0; i < 90; i++) {
+      var k = iso(d);
+      var e = entries[k];
+      var hrs = e ? hoursBetween(e.start, e.end) : 16;
+      var met = e && hrs >= e.target;
+      html += '<div class="row">';
+      if (editing === k) {
+        html += '<div class="edit-head"><span class="name">' + fmtDay(d) + '</span><span>'
+          + '<button type="button" class="linkbtn" data-reset="' + k + '">Reset day</button>'
+          + '<button type="button" class="linkbtn" style="color:#6b7280" data-done="1">Done</button></span></div>'
+          + '<div class="edit-row"><label for="s-' + k + '">Fast starts</label>'
+          + '<input type="time" id="s-' + k + '" value="' + (e ? e.start : DEF_START) + '" data-set="' + k + '|start">'
+          + '<label for="e-' + k + '">ends</label>'
+          + '<input type="time" id="e-' + k + '" value="' + (e ? e.end : DEF_END) + '" data-set="' + k + '|end"></div>';
+      } else {
+        var pill = met ? '<span class="pill met">met</span>' : e ? '<span class="pill short">short</span>' : '<span class="pill none">–</span>';
+        html += '<button type="button" class="rowbtn" data-edit="' + k + '"><div><div class="name">' + fmtDay(d) + '</div>'
+          + '<div class="sub">' + (k === todayKey ? "Today" : e ? "logged" : "not logged") + '</div></div>'
+          + '<div class="right"><span class="hours">' + hrs.toFixed(1) + "h</span>" + pill + "</div></button>";
+      }
+      html += "</div>";
+      d.setDate(d.getDate() - 1);
+      if (d < LOG_START) break;
+    }
+    html += "</div>";
+  }
+
+  if (tab === "weeks") {
+    var map = {};
+    Object.keys(entries).forEach(function (k) {
+      var mk = iso(mondayOf(fromISO(k)));
+      if (!map[mk]) map[mk] = { monday: mk, hours: 0, days: 0 };
+      map[mk].hours += hoursBetween(entries[k].start, entries[k].end);
+      map[mk].days += 1;
+    });
+    var keys = Object.keys(map).sort();
+    if (!keys.length) {
+      html += '<div class="card empty" style="margin-top:24px">Log a few fasts and your weekly totals will appear here.</div>';
+    } else {
+      var total = 0, max = 0, count = 0;
+      keys.forEach(function (mk) { total += map[mk].hours; count += map[mk].days; if (map[mk].hours > max) max = map[mk].hours; });
+      html += '<div class="grid2" style="grid-template-columns:1fr 1fr 1fr">'
+        + statCard("Total hours", Math.round(total * 10) / 10 + "h")
+        + statCard("Fasts", count)
+        + statCard("Avg / fast", count ? (total / count).toFixed(1) + "h" : "0h") + "</div>";
+      html += '<div class="card bars"><h3>Hours fasted per week (Mon start)</h3>';
+      keys.forEach(function (mk) {
+        var w = map[mk];
+        html += '<div class="bar-row"><span class="wk">' + fmtShort(fromISO(mk)) + '</span>'
+          + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.max(w.hours / max * 100, 3) + '%"></div></div>'
+          + '<span class="hrs">' + (Math.round(w.hours * 10) / 10) + "h</span></div>";
+      });
+      html += "</div>";
+      html += '<div class="card rows weeklist">';
+      keys.slice().reverse().forEach(function (mk) {
+        var w = map[mk];
+        var avg = w.days ? Math.round((w.hours / w.days) * 10) / 10 : 0;
+        html += '<div class="row"><div><div class="l">Week of ' + fmtShort(fromISO(mk)) + '</div>'
+          + '<div class="s">' + w.days + " fast" + (w.days > 1 ? "s" : "") + " logged</div></div>"
+          + '<div class="r"><div class="rt">' + (Math.round(w.hours * 10) / 10) + "h total</div>"
+          + '<div class="rs">' + avg + "h avg</div></div></div>";
+      });
+      html += "</div>";
+    }
+  }
+
+  v.innerHTML = html;
+
+  document.querySelectorAll(".tab").forEach(function (b) {
+    b.addEventListener("click", function () { tab = b.dataset.tab; render(); });
+  });
+  var lt = document.getElementById("logToday");
+  if (lt) lt.addEventListener("click", logToday);
+  document.querySelectorAll("[data-edit]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var k = b.dataset.edit;
+      if (!entries[k]) { entries[k] = { start: DEF_START, end: DEF_END, target: TARGET }; save(entries); }
+      editing = k; render();
+    });
+  });
+  document.querySelectorAll("[data-reset]").forEach(function (b) {
+    b.addEventListener("click", function () { resetDay(b.dataset.reset); });
+  });
+  document.querySelectorAll("[data-done]").forEach(function (b) {
+    b.addEventListener("click", function () { editing = null; render(); });
+  });
+  document.querySelectorAll("[data-set]").forEach(function (inp) {
+    inp.addEventListener("change", function () {
+      var parts = inp.dataset.set.split("|");
+      var patch = {};
+      patch[parts[1]] = inp.value;
+      setEntry(parts[0], patch);
+    });
+  });
+}
+
+setInterval(function () { now = new Date(); todayKey = iso(now); render(); }, 30000);
+render();</script>
+</body>
+</html>
